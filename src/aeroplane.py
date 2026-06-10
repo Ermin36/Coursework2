@@ -5,6 +5,7 @@ from .errors import AeroplaneError
 
 
 class BaseAeroplane(ABC):
+    """Базовый класс Aeroplane"""
 
     def __init__(self, call_sign: str, country: str, velocity: float, vertical_rate: float):
         self.call_sign = call_sign
@@ -18,9 +19,15 @@ class BaseAeroplane(ABC):
 
 
 class Aeroplane(BaseAeroplane):
+    """Класс самолёта"""
 
     @classmethod
     def from_dict(cls, aeroplane: dict) -> "Aeroplane":
+        """
+        Преобразование данных из dict
+        :param aeroplane: словарь
+        :return: класс Aeroplane
+        """
         return cls(**aeroplane)
 
     @staticmethod
