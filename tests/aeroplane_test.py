@@ -1,6 +1,5 @@
 import pytest
-from typing import Any
-from src import Aeroplane, AeroplaneError
+from src.aeroplane import Aeroplane, AeroplaneError
 
 
 class TestClassAeroplane:
