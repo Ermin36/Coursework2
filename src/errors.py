@@ -24,3 +24,9 @@ class StatusCodeError(BaseError):
 
     def __init__(self, *args) -> None:
         super().__init__("The request code failed",*args)
+
+
+class FileError(BaseError):
+
+    def __init__(self, *args) -> None:
+        super().__init__('File not found', *args)
