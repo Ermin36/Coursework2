@@ -3,18 +3,24 @@
 
 class BaseError(Exception):
 
-    def __init__(self, message: str | None = None, *args):
+    def __init__(self, message: str | None = None, *args) -> None:
         if args:
-            self.message = args[0]
+            self.message = " ".join(*args)
         elif message:
             self.message = message
         else:
             self.message = 'Неизвестная ошибка'
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.message
 
 class AeroplaneError(BaseError):
 
-    def __init__(self, *args):
+    def __init__(self, *args) -> None:
         super().__init__("Class not Aeroplane", *args)
+
+
+class StatusCodeError(BaseError):
+
+    def __init__(self, *args) -> None:
+        super().__init__("The request code failed",*args)
