@@ -52,6 +52,7 @@ class API(BaseApi):
 
         return response
 
-    def get(self, country: str) -> dict:
+    def get(self, country: str) -> list[dict]:
         data = self._connect(country)
-        return data.json()
+        data_list = data.json()
+        return [{'callsign': item[1], 'country': item[2], 'velocity': item[9], 'vertical_rate': item[11]} for item in data_list.get('states', [])]
