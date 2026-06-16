@@ -68,7 +68,7 @@ class Aeroplanes:
     def __init__(self) -> None:
         self.__aeroplanes: list[BaseAeroplane] = []
 
-    def from_list(self, aeroplane_list: list[dict]) -> None:
+    def from_list_dict(self, aeroplane_list: list[dict]) -> None:
         """
         Преобразует список в Aeroplane
         :param aeroplane_list: список данных

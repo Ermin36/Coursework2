@@ -61,7 +61,6 @@ class TestClassAeroplanes:
 
     @pytest.fixture
     def data(self) -> list[dict]:
-
         return [
             {'callsign': 'test', 'country': 'Main', 'velocity': 12.1, 'vertical_rate': 144.2},
             {'callsign': 'tek', 'country': 'Russia', 'velocity': 32.1, 'vertical_rate': 131.2},
@@ -72,20 +71,20 @@ class TestClassAeroplanes:
     @pytest.fixture
     def aeroplanes(self, data) -> Aeroplanes:
         data_out = Aeroplanes()
-        data_out.from_list(data)
+        data_out.from_list_dict(data)
         return data_out
 
     def test_init(self, aeroplanes) -> None:
-
+        """Тест функции инициализации"""
         assert isinstance(aeroplanes, Aeroplanes)
         assert len(aeroplanes.aeroplanes) == 4
         assert isinstance(aeroplanes.aeroplanes[0], Aeroplane)
         assert aeroplanes.count == 4
 
-    def test_from_list(self) -> None:
-
+    def test_from_list_dict(self) -> None:
+        """Тест функции преобразования данных из словаря"""
         _aeroplanes = Aeroplanes()
-        _aeroplanes.from_list([{'country': 'Main', 'velocity': 12.1, 'vertical_rate': 144.2},])
+        _aeroplanes.from_list_dict([{'country': 'Main', 'velocity': 12.1, 'vertical_rate': 144.2},])
         assert len(_aeroplanes.aeroplanes) == 1
         assert isinstance(_aeroplanes.aeroplanes[0], Aeroplane)
         assert _aeroplanes.aeroplanes[0].call_sign == ''
@@ -98,14 +97,14 @@ class TestClassAeroplanes:
         ('10-40', '125-140', 1)
     ])
     def test_sort(self, aeroplanes, vel_rate, ver_rate, count) -> None:
-
+        """Тест функции сортировки"""
         aeroplanes.sort(vel_rate, ver_rate)
         assert aeroplanes.count == count
 
     def test_aeroplanes(self, aeroplanes) -> None:
-
+        """Тест получения списка Aeroplane"""
         assert len(aeroplanes.aeroplanes) == 4
 
     def test_count(self, aeroplanes) -> None:
-
+        """Тест получения количества Aeroplane"""
         assert aeroplanes.count == 4
