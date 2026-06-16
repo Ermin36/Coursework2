@@ -8,54 +8,107 @@ class BaseAeroplane(ABC):
     """Базовый класс Aeroplane"""
 
     def __init__(self, call_sign: str, country: str, velocity: float, vertical_rate: float):
+        """
+        :param call_sign: позывной
+        :param country: страна
+        :param velocity: скорость
+        :param vertical_rate: вертикальная скорость
+        """
         self.call_sign = call_sign
         self.country = country
         self.velocity = velocity
         self.vertical_rate = vertical_rate
 
-    @classmethod
-    @abstractmethod
-    def from_dict(cls, aeroplane: dict) -> "BaseAeroplane": ...
-
 
 class Aeroplane(BaseAeroplane):
-    """Класс самолёта"""
+    """Класс Aeroplane"""
 
-    @classmethod
-    def from_dict(cls, aeroplane: dict) -> "Aeroplane":
+    def __init__(self, call_sign: str, country: str, velocity: float, vertical_rate: float) -> None:
+        """:param call_sign: позывной
+        :param country: страна
+        :param velocity: скорость
+        :param vertical_rate: вертикальная скорость
         """
-        Преобразование данных из dict
-        :param aeroplane: словарь
-        :return: класс Aeroplane
-        """
-        return cls(**aeroplane)
+        super().__init__(call_sign, country, velocity, vertical_rate)
 
     @staticmethod
-    def _inf_type(other: Any) -> bool:
+    def __inf_type(other: Any) -> bool:
         if not isinstance(other, Aeroplane):
             raise AeroplaneError()
         return True
 
     def __eq__(self, other: "Aeroplane") -> bool:
-        self._inf_type(other)
+        self.__inf_type(other)
         return (self.vertical_rate, self.velocity) == (other.vertical_rate, other.velocity)
 
     def __ne__(self, other: "Aeroplane") -> bool:
-        self._inf_type(other)
+        self.__inf_type(other)
         return (self.vertical_rate, self.velocity) != (other.vertical_rate, other.velocity)
 
     def __gt__(self, other: "Aeroplane") -> bool:
-        self._inf_type(other)
+        self.__inf_type(other)
         return (self.vertical_rate, self.velocity) > (other.vertical_rate, other.velocity)
 
     def __ge__(self, other: "Aeroplane") -> bool:
-        self._inf_type(other)
+        self.__inf_type(other)
         return (self.vertical_rate, self.velocity) >= (other.vertical_rate, other.velocity)
 
     def __lt__(self, other: "Aeroplane") -> bool:
-        self._inf_type(other)
+        self.__inf_type(other)
         return (self.vertical_rate, self.velocity) < (other.vertical_rate, other.velocity)
 
     def __le__(self, other: "Aeroplane") -> bool:
-        self._inf_type(other)
+        self.__inf_type(other)
         return (self.vertical_rate, self.velocity) <= (other.vertical_rate, other.velocity)
+
+
+class Aeroplanes:
+    """Класс управления списком Aeroplane"""
+
+    def __init__(self) -> None:
+        self.__aeroplanes: list[BaseAeroplane] = []
+
+    def from_list(self, aeroplane_list: list[dict]) -> None:
+        """
+        Преобразует список в Aeroplane
+        :param aeroplane_list: список данных
+        :return: None
+        """
+        for aeroplane_data in aeroplane_list:
+            aeroplane = Aeroplane(
+                aeroplane_data.get('callsign',''),
+                aeroplane_data.get('country',''),
+                aeroplane_data.get('velocity',0.0),
+                aeroplane_data.get('vertical_rate',0.0))
+            self.__aeroplanes.append(aeroplane)
+
+    def sort(self, velocity_rate: str, vertical_rate: str) -> None:
+        """
+        Сортировка по скорости
+        :param velocity_rate: диапазон по горизонтали. Пример: {0-100}
+        :param vertical_rate: диапазон по вертикали. Пример: {0-100}
+        :return: отсортированный список
+        """
+        if len(vertical_rate.split('-')) != 2:
+            raise ValueError('Данных vertical_rate должно быть 2')
+        if len(velocity_rate.split('-')) != 2:
+            raise ValueError('Данных velocity_rate должно быть 2')
+
+        int_velocity_rate: list[int] = [int(i) or 0 for i in velocity_rate.split('-')]
+        int_vertical_rate: list[int] = [int(i) or 0 for i in vertical_rate.split('-')]
+
+        self.__aeroplanes = [i for i in self.__aeroplanes
+                if int_vertical_rate[0] <= i.vertical_rate <= int_vertical_rate[1]
+                and int_velocity_rate[0] <= i.velocity <= int_velocity_rate[1]]
+
+    def get_top_aeroplanes(self) -> list[BaseAeroplane]:
+        """Топ пяти самолётов по требованию"""
+        return self.__aeroplanes[:5]
+
+    @property
+    def aeroplanes(self) -> list[BaseAeroplane]:
+        return self.__aeroplanes
+
+    @property
+    def count(self) -> int:
+        return len(self.__aeroplanes)

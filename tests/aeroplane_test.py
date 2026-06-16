@@ -1,5 +1,5 @@
 import pytest
-from src.aeroplane import Aeroplane, AeroplaneError
+from src.aeroplane import Aeroplane, AeroplaneError, Aeroplanes
 
 
 class TestClassAeroplane:
@@ -23,24 +23,10 @@ class TestClassAeroplane:
         assert aeroplane1.velocity == 12.1
         assert aeroplane1.vertical_rate == 144.2
 
-    def test_from_dict(self):
-        """Тест преобразования из dict"""
-        test_data = {
-            "call_sign": "Test",
-            "country": "America",
-            "velocity": 12.1,
-            "vertical_rate": 144.2,
-        }
-        aeroplane1 = Aeroplane.from_dict(test_data)
-        assert aeroplane1.call_sign == "Test"
-        assert aeroplane1.country == "America"
-        assert aeroplane1.velocity == 12.1
-        assert aeroplane1.vertical_rate == 144.2
-
     def test_inf_type(self):
         """Тест на отработку ошибки"""
         with pytest.raises(AeroplaneError):
-            Aeroplane._inf_type("Test")
+            _ = Aeroplane('Test', 'America', 12.1, 144.2) >= 'Test'
 
     def test_eq(self, aeroplane1, aeroplane2):
         """Тест функции равенства"""
@@ -69,3 +55,57 @@ class TestClassAeroplane:
         """Тест функции оператор <="""
         assert aeroplane2 <= aeroplane1
         assert aeroplane2 <= aeroplane2
+
+
+class TestClassAeroplanes:
+
+    @pytest.fixture
+    def data(self) -> list[dict]:
+
+        return [
+            {'callsign': 'test', 'country': 'Main', 'velocity': 12.1, 'vertical_rate': 144.2},
+            {'callsign': 'tek', 'country': 'Russia', 'velocity': 32.1, 'vertical_rate': 131.2},
+            {'callsign': 'Deck', 'country': 'Main', 'velocity': 44.2, 'vertical_rate': 122.5},
+            {'callsign': 'stack', 'country': 'Main', 'velocity': 9.2, 'vertical_rate': 115.1}
+        ]
+
+    @pytest.fixture
+    def aeroplanes(self, data) -> Aeroplanes:
+        data_out = Aeroplanes()
+        data_out.from_list(data)
+        return data_out
+
+    def test_init(self, aeroplanes) -> None:
+
+        assert isinstance(aeroplanes, Aeroplanes)
+        assert len(aeroplanes.aeroplanes) == 4
+        assert isinstance(aeroplanes.aeroplanes[0], Aeroplane)
+        assert aeroplanes.count == 4
+
+    def test_from_list(self) -> None:
+
+        _aeroplanes = Aeroplanes()
+        _aeroplanes.from_list([{'country': 'Main', 'velocity': 12.1, 'vertical_rate': 144.2},])
+        assert len(_aeroplanes.aeroplanes) == 1
+        assert isinstance(_aeroplanes.aeroplanes[0], Aeroplane)
+        assert _aeroplanes.aeroplanes[0].call_sign == ''
+        assert _aeroplanes.aeroplanes[0].country == 'Main'
+
+    @pytest.mark.parametrize('vel_rate, ver_rate, count', [
+        ('0-11', '5-200', 1),
+        ('11-100', '0-200', 3),
+        ('0-50', '120-140', 2),
+        ('10-40', '125-140', 1)
+    ])
+    def test_sort(self, aeroplanes, vel_rate, ver_rate, count) -> None:
+
+        aeroplanes.sort(vel_rate, ver_rate)
+        assert aeroplanes.count == count
+
+    def test_aeroplanes(self, aeroplanes) -> None:
+
+        assert len(aeroplanes.aeroplanes) == 4
+
+    def test_count(self, aeroplanes) -> None:
+
+        assert aeroplanes.count == 4
