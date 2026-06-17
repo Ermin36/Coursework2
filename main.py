@@ -17,9 +17,11 @@ def main():
 
     data_list = aeroplanes.get_top_aeroplanes(user_input['top_n'])
 
-    file.write_file({'aeroplanes': data_list})
+    file.write_file({'aeroplanes': [[item.call_sign, item.country, item.velocity, item.vertical_rate] for item in data_list]})
+    n = 1
     for aeroplane in data_list:
-        print(aeroplane)
+        print(f'{n}.\n{str(aeroplane)}')
+        n += 1
 
 if __name__ == '__main__':
     main()

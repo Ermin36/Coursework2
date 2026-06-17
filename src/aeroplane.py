@@ -14,10 +14,10 @@ class BaseAeroplane(ABC):
         :param velocity: скорость
         :param vertical_rate: вертикальная скорость
         """
-        self.call_sign = call_sign
-        self.country = country
-        self.velocity = velocity
-        self.vertical_rate = vertical_rate
+        self.call_sign = call_sign or ''
+        self.country = country or ''
+        self.velocity = velocity or 0.0
+        self.vertical_rate = vertical_rate or 0.0
 
     def __str__(self) -> str:
         return f'Позывной: {self.call_sign}\nСтрана: {self.country}\nСкорость: {self.velocity}\nВертикальная скорость: {self.vertical_rate}'
@@ -97,12 +97,12 @@ class Aeroplanes:
         if len(velocity_rate.split('-')) != 2:
             raise ValueError('Данных velocity_rate должно быть 2')
 
-        int_velocity_rate: list[int] = [int(i) or 0 for i in velocity_rate.split('-')]
-        int_vertical_rate: list[int] = [int(i) or 0 for i in vertical_rate.split('-')]
+        int_velocity_rate: list[float] = [float(i) or 0.0 for i in velocity_rate.split('-')]
+        int_vertical_rate: list[float] = [float(i) or 0.0 for i in vertical_rate.split('-')]
 
         self.__aeroplanes = [i for i in self.__aeroplanes
-                if int_vertical_rate[0] <= i.vertical_rate <= int_vertical_rate[1]
-                and int_velocity_rate[0] <= i.velocity <= int_velocity_rate[1]]
+                if (int_vertical_rate[0] <= (i.vertical_rate or 0) <= int_vertical_rate[1])
+                and (int_velocity_rate[0] <= (i.velocity or 0) <= int_velocity_rate[1])]
 
     def get_top_aeroplanes(self, count: int = 1) -> list[BaseAeroplane]:
         """Топ пяти самолётов по требованию"""

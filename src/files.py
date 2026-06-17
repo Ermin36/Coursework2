@@ -57,7 +57,7 @@ class JsonFile(BaseFile):
         :param data: данные для записи
         """
         with open(self.path, 'w') as f:
-            json.dump(data, f)
+            json.dump(data, f, ensure_ascii=False, indent=2)
 
 
 class CSVFile(BaseFile):
