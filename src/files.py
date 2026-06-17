@@ -1,24 +1,28 @@
-import csv, json, pandas as pd, openpyxl as pyx
+import csv
+import json
 from abc import ABC, abstractmethod
+
+import pandas as pd
+
 from src.errors import FileError
 
 
 class BaseFile(ABC):
 
     def __init__(self, path: str) -> None:
-        self.file_type = path.split('.')[-1]
+        self.file_type = path.split(".")[-1]
         if not self._inf():
-            raise FileError(f'File type in path {path} not supported')
+            raise FileError(f"File type in path {path} not supported")
         self.__file_path = path
 
     @abstractmethod
     def _inf(self) -> bool: ...
 
     @abstractmethod
-    def read_file(self) -> dict:...
+    def read_file(self) -> dict: ...
 
     @abstractmethod
-    def write_file(self, data: dict) -> None:...
+    def write_file(self, data: dict) -> None: ...
 
     @property
     def path(self) -> str:
@@ -26,9 +30,9 @@ class BaseFile(ABC):
 
     @path.setter
     def path(self, path: str) -> None:
-        self.file_type = path.split('.')[-1]
+        self.file_type = path.split(".")[-1]
         if not self._inf():
-            raise FileError(f'File type in path {path} not supported')
+            raise FileError(f"File type in path {path} not supported")
         self.__file_path = path
 
 
@@ -36,7 +40,7 @@ class JsonFile(BaseFile):
 
     def _inf(self) -> bool:
         """Функция проверки типа файла"""
-        return self.file_type == 'json'
+        return self.file_type == "json"
 
     def read_file(self) -> dict:
         """
@@ -45,9 +49,9 @@ class JsonFile(BaseFile):
         """
 
         try:
-            with open(self.path, 'r') as f:
+            with open(self.path, "r") as f:
                 data = json.load(f)
-                return data
+                return dict(data)
         except FileNotFoundError:
             raise FileError(f"File {self.path} not found")
 
@@ -56,7 +60,7 @@ class JsonFile(BaseFile):
         Запись данных в файл JSON
         :param data: данные для записи
         """
-        with open(self.path, 'w') as f:
+        with open(self.path, "w") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
 
@@ -65,7 +69,7 @@ class CSVFile(BaseFile):
 
     def _inf(self) -> bool:
         """Функция проверки типа файла"""
-        return self.file_type == 'csv'
+        return self.file_type == "csv"
 
     def read_file(self) -> dict:
         """
@@ -74,13 +78,13 @@ class CSVFile(BaseFile):
         """
 
         try:
-            with open(self.path, 'r', newline='|') as f:
+            with open(self.path, "r", newline="|") as f:
                 data = csv.reader(f)
                 out_data = {}
                 for row in data:
-                    items = row[0].split('|')
+                    items = row[0].split("|")
                     out_data[items[0]] = items[1]
-                return out_data
+                return dict(out_data)
         except FileNotFoundError:
             raise FileError(f"File {self.path} not found")
 
@@ -90,8 +94,8 @@ class CSVFile(BaseFile):
         :param data: данные
         """
 
-        with open(self.path, 'w', encoding="utf-8") as f:
-            writer = csv.writer(f, delimiter='|')
+        with open(self.path, "w", encoding="utf-8") as f:
+            writer = csv.writer(f, delimiter="|")
             for key, value in data.items():
                 writer.writerow([key, value])
 
@@ -101,7 +105,7 @@ class ExcelFile(BaseFile):
 
     def _inf(self) -> bool:
         """Функция проверки типа файла"""
-        return self.file_type == 'xlsx'
+        return self.file_type == "xlsx"
 
     def read_file(self) -> dict:
         """
@@ -111,7 +115,7 @@ class ExcelFile(BaseFile):
         try:
             file = pd.read_excel(self.path)
             data = file.to_dict()
-            return data
+            return dict(data)
         except FileNotFoundError:
             raise FileError(f"File {self.path} not found")
 
