@@ -19,6 +19,9 @@ class BaseAeroplane(ABC):
         self.velocity = velocity
         self.vertical_rate = vertical_rate
 
+    def __str__(self) -> str:
+        return f'Позывной: {self.call_sign}\nСтрана: {self.country}\nСкорость: {self.velocity}\nВертикальная скорость: {self.vertical_rate}'
+
 
 class Aeroplane(BaseAeroplane):
     """Класс Aeroplane"""
