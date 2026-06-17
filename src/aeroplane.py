@@ -101,9 +101,9 @@ class Aeroplanes:
                 if int_vertical_rate[0] <= i.vertical_rate <= int_vertical_rate[1]
                 and int_velocity_rate[0] <= i.velocity <= int_velocity_rate[1]]
 
-    def get_top_aeroplanes(self) -> list[BaseAeroplane]:
+    def get_top_aeroplanes(self, count: int = 1) -> list[BaseAeroplane]:
         """Топ пяти самолётов по требованию"""
-        return self.__aeroplanes[:5]
+        return self.__aeroplanes[:count]
 
     @property
     def aeroplanes(self) -> list[BaseAeroplane]:
